@@ -1,0 +1,24 @@
+import { createBrowserRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import Layout from './components/Layout.tsx'
+import HomePage from './pages/HomePage.tsx'
+import NotFoundPage from './pages/NotFoundPage.tsx'
+import RecipeDetailPage from './pages/RecipeDetailPage.tsx'
+import RecipesPage from './pages/RecipesPage.tsx'
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Layout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'recipes', element: <RecipesPage /> },
+      { path: 'recipes/:recipeId', element: <RecipeDetailPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+])
+
+export default function App() {
+  return <RouterProvider router={router} />
+}
