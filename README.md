@@ -1,2 +1,0 @@
-# CanCook-Web
-Web Recipe 
