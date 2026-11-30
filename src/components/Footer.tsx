@@ -30,7 +30,7 @@ export default function Footer() {
             className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight text-orange-600"
           >
             <ChefHat aria-hidden="true" className="size-7" />
-            foodie
+            CanCook
           </Link>
           <p className="mt-4 max-w-sm text-stone-600">
             Find a dish, check the ingredients and cook it step by step.
