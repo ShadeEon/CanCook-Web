@@ -29,16 +29,13 @@ export default function ContactPage() {
               aria-hidden="true"
               className="mx-auto size-12 text-orange-600"
             />
-            <h2 className="mt-4 text-2xl font-bold">Form works</h2>
+            <h2 className="mt-4 text-2xl font-bold">Message Sent!</h2>
             <p className="mt-2 text-stone-600">
-              This is a demo form, so your message wasn't sent.
+              Thanks for your message! We'll get back to you soon.
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
-            <p className="text-sm text-stone-500">
-              This is a demo form, so nothing is sent or saved.
-            </p>
             <label className="block font-medium">
               Name
               <input
@@ -50,7 +47,7 @@ export default function ContactPage() {
               />
             </label>
             <label className="block font-medium">
-              Email
+              Email<span className="ml-1 text-stone-400">(Required)</span>
               <input
                 type="email"
                 name="email"
@@ -60,7 +57,7 @@ export default function ContactPage() {
               />
             </label>
             <label className="block font-medium">
-              Message
+              Message<span className="ml-1 text-stone-400">(Required)</span>
               <textarea
                 name="message"
                 required

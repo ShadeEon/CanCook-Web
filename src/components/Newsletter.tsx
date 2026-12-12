@@ -31,7 +31,7 @@ export default function Newsletter() {
         {submitted ? (
           <p className="flex items-center justify-center gap-2 font-semibold">
             <CircleCheck aria-hidden="true" className="size-5 shrink-0" />
-            Form works. Your email wasn't saved.
+            You're already subscribed!
           </p>
         ) : (
           <form

@@ -25,7 +25,7 @@ export default function AboutPage() {
     <div className="space-y-20">
       <PageHeader
         title="About us"
-        description="foodie helps you find a dish and cook it, one step at a time."
+        description="CanCook helps you find a dish and cook it, one step at a time."
       />
 
       <section className="mx-auto max-w-2xl space-y-4 text-lg text-stone-600">
@@ -34,9 +34,9 @@ export default function AboutPage() {
           Our story
         </h2>
         <p>
-          foodie is a recipe site built for people who want to know what to cook
-          tonight. Every recipe shows how long it takes, how many it serves and
-          what you need to buy.
+          CanCook is a recipe site built for people who want to know what to
+          cook tonight. Every recipe shows how long it takes, how many it serves
+          and what you need to buy.
         </p>
         <p>
           Recipe data comes from the DummyJSON sample API, so the dishes are
