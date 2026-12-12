@@ -1,38 +1,44 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Clock, Search, Star } from "lucide-react";
-import type { SubmitEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router";
 import { allRecipesQuery } from "../api/recipes.ts";
+import EasySteps from "../components/EasySteps.tsx";
 import ErrorMessage from "../components/ErrorMessage.tsx";
 import Newsletter from "../components/Newsletter.tsx";
+import { RecipeMeta } from "../components/Recipe/RecipeCard.tsx";
 import RecipeGrid, {
   RecipeGridSkeleton,
 } from "../components/Recipe/RecipeGrid.tsx";
 import Skeleton from "../components/SkeletonLoading/Skeleton.tsx";
 import Testimonials from "../components/Testimonials.tsx";
 import { shuffle } from "../lib/shuffle.ts";
-import EasySteps from "../components/EasySteps.tsx";
+import { totalTime } from "../lib/recipe.ts";
 
 // Created once per page load, so a refresh gives new picks
 const randomSeed = Math.floor(Math.random() * 2147483646) + 1;
 
-const quickSearches = [
-  "Pizza",
-  "Chicken",
-  "Salad",
-  "Pasta",
+const mealOrder = [
+  "Breakfast",
+  "Lunch",
+  "Dinner",
+  "Snack",
   "Dessert",
-  "Salad",
-  "Vegetarian",
+  "Appetizer",
+  "Side Dish",
+  "Beverage",
 ];
+const mealRank = (meal: string) => {
+  const index = mealOrder.indexOf(meal);
+  return index === -1 ? mealOrder.length : index;
+};
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-4">
-      <h2 className="text-3xl font-bold tracking-tight">{title}</h2>
+    <div className="mb-8 flex items-end justify-between gap-4 border-b-2 border-stone-900 pb-3">
+      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
       <Link
         to="/recipes"
-        className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-medium hover:border-orange-300 hover:text-orange-700"
+        className="flex shrink-0 items-center gap-1 text-sm font-semibold text-orange-700 hover:underline"
       >
         View all
         <ArrowRight aria-hidden="true" className="size-4" />
@@ -42,7 +48,6 @@ function SectionHeader({ title }: { title: string }) {
 }
 
 export default function HomePage() {
-  const navigate = useNavigate();
   const { data, isPending, isError, refetch } = useQuery(allRecipesQuery);
 
   const byRating = [...(data?.recipes ?? [])].sort(
@@ -54,109 +59,140 @@ export default function HomePage() {
     byRating.slice(3),
     randomSeed,
   ).slice(0, 4);
-
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
-    navigate(q ? `/recipes?${new URLSearchParams({ q })}` : "/recipes");
-  }
+  const quick = byRating
+    .filter((recipe) => recipe.id !== featured?.id && totalTime(recipe) <= 30)
+    .slice(0, 4);
+  const meals = [...new Set(byRating.flatMap((recipe) => recipe.mealType))]
+    .sort((a, b) => mealRank(a) - mealRank(b))
+    .map((name) => ({
+      name,
+      image: byRating.find((recipe) => recipe.mealType.includes(name))!.image,
+    }));
 
   return (
-    <div className="space-y-20">
-      {/* Hero */}
-      <section className="grid items-center gap-10 py-4 lg:grid-cols-2 lg:py-12">
-        <div>
-          <h1 className="text-5xl leading-[1.05] font-extrabold tracking-tighter text-balance sm:text-6xl lg:text-7xl">
-            What are you cooking tonight?
-          </h1>
-          <p className="mt-6 max-w-md text-lg text-stone-600">
-            Search recipes from around the world and cook them step by step.
-          </p>
+    <div className="space-y-16">
+      <section aria-labelledby="hero-title">
+        <h1
+          id="hero-title"
+          className="max-w-2xl text-4xl leading-tight font-bold tracking-tight text-balance sm:text-6xl"
+        >
+          What are you cooking tonight?
+        </h1>
+        <p className="mt-4 max-w-xl text-lg text-stone-600">
+          Recipes from around the world, with ingredients and step-by-step
+          instructions.
+        </p>
 
-          <form
-            role="search"
-            onSubmit={handleSubmit}
-            className="mt-8 flex max-w-lg items-center gap-2 rounded-full border border-stone-200 bg-white p-2 pl-5 shadow-xl shadow-orange-900/5 focus-within:border-orange-500"
-          >
-            <Search
-              aria-hidden="true"
-              className="size-5 shrink-0 text-stone-400"
-            />
-            <input
-              type="search"
-              name="q"
-              placeholder="Try “biryani”"
-              aria-label="Search recipes"
-              className="w-full min-w-0 bg-transparent py-2 outline-none"
-            />
-            <button
-              type="submit"
-              className="rounded-full bg-orange-600 px-6 py-3 text-sm font-semibold text-white hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
-            >
-              Search
-            </button>
-          </form>
-
-          <ul
-            aria-label="Popular searches"
-            className="mt-5 flex flex-wrap gap-2"
-          >
-            {quickSearches.map((term) => (
-              <li key={term}>
-                <Link
-                  to={`/recipes?q=${term}`}
-                  className="block rounded-full bg-stone-200/60 px-4 py-1.5 text-sm font-medium text-stone-700 hover:bg-orange-100 hover:text-orange-800"
-                >
-                  {term}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {isPending && (
-          <Skeleton className="aspect-square w-full rounded-[2.5rem]" />
-        )}
-        {featured && (
-          <Link
-            to={`/recipes/${featured.id}`}
-            state={{ from: "/" }}
-            className="group relative block aspect-square overflow-hidden rounded-[2.5rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600"
-          >
-            <img
-              src={featured.image}
-              alt=""
-              className="size-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
-            />
-            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-4 rounded-3xl bg-white/90 p-5 backdrop-blur">
-              <div>
-                <p className="text-lg font-bold">{featured.name}</p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-600">
-                  <span className="flex items-center gap-1.5">
-                    <Star
-                      aria-hidden="true"
-                      className="size-4 fill-amber-400 text-amber-400"
-                    />
-                    {featured.rating.toFixed(1)} rating
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <Clock aria-hidden="true" className="size-4" />
-                    {featured.prepTimeMinutes + featured.cookTimeMinutes} min
-                  </span>
-                </p>
-              </div>
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-stone-900 text-white transition group-hover:bg-orange-600">
-                <ArrowRight aria-hidden="true" className="size-5" />
-              </span>
+        <div className="mt-10 grid gap-10 lg:grid-cols-3">
+          {isPending && (
+            <div className="lg:col-span-2">
+              <Skeleton className="aspect-16/10 rounded-xl" />
             </div>
-          </Link>
-        )}
+          )}
+          {featured && (
+            <Link
+              to={`/recipes/${featured.id}`}
+              state={{ from: "/" }}
+              className="group block lg:col-span-2"
+            >
+              <div className="aspect-16/10 overflow-hidden rounded-xl bg-stone-100">
+                <img
+                  src={featured.image}
+                  alt=""
+                  className="size-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                />
+              </div>
+              <p className="mt-4 text-sm font-semibold text-orange-700">
+                Featured · {featured.cuisine}
+              </p>
+              <h2 className="mt-1 text-3xl font-bold tracking-tight group-hover:underline sm:text-4xl">
+                {featured.name}
+              </h2>
+              <p className="mt-2 text-stone-600">
+                Made with{" "}
+                {featured.ingredients.slice(0, 3).join(", ").toLowerCase()} and
+                more.
+              </p>
+              <div className="mt-3">
+                <RecipeMeta recipe={featured} />
+              </div>
+            </Link>
+          )}
+
+          {quick.length > 0 && (
+            <aside aria-labelledby="quick-title">
+              <h2
+                id="quick-title"
+                className="border-b-2 border-stone-900 pb-2 text-xl font-bold"
+              >
+                Ready in 30 minutes
+              </h2>
+              <ul className="divide-y divide-stone-200">
+                {quick.map((recipe) => (
+                  <li key={recipe.id}>
+                    <Link
+                      to={`/recipes/${recipe.id}`}
+                      state={{ from: "/" }}
+                      className="group flex gap-4 py-4"
+                    >
+                      <img
+                        src={recipe.image}
+                        alt=""
+                        loading="lazy"
+                        className="size-24 shrink-0 rounded-lg object-cover"
+                      />
+                      <div className="space-y-1">
+                        <h3 className="leading-snug font-bold group-hover:underline">
+                          {recipe.name}
+                        </h3>
+                        <RecipeMeta recipe={recipe} />
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+        </div>
       </section>
 
-      {/* Features */}
       <EasySteps />
 
-      {/* Recommended and top rated */}
+      <section aria-labelledby="meals-title">
+        <h2
+          id="meals-title"
+          className="mb-8 border-b-2 border-stone-900 pb-3 text-2xl font-bold tracking-tight sm:text-3xl"
+        >
+          Browse by meal
+        </h2>
+        <ul className="flex gap-6 overflow-x-auto pb-2">
+          {isPending
+            ? Array.from({ length: 6 }, (_, index) => (
+                <li key={index} className="shrink-0">
+                  <Skeleton className="size-28 rounded-full" />
+                </li>
+              ))
+            : meals.map((meal) => (
+                <li key={meal.name} className="shrink-0">
+                  <Link
+                    to={`/recipes?${new URLSearchParams({ meal: meal.name })}`}
+                    className="group flex w-28 flex-col items-center gap-3 text-center"
+                  >
+                    <img
+                      src={meal.image}
+                      alt=""
+                      loading="lazy"
+                      className="size-28 rounded-full object-cover transition group-hover:scale-105 motion-reduce:transition-none"
+                    />
+                    <span className="font-semibold group-hover:text-orange-700">
+                      {meal.name}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+        </ul>
+      </section>
+
       {isError ? (
         <ErrorMessage
           message="Couldn't load recipes."
@@ -165,7 +201,7 @@ export default function HomePage() {
       ) : (
         <>
           <section>
-            <SectionHeader title="Recommended recipes" />
+            <SectionHeader title="Recommended for you" />
             {isPending ? (
               <RecipeGridSkeleton count={3} />
             ) : (

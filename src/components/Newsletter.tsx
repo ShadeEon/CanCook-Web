@@ -14,7 +14,7 @@ export default function Newsletter() {
   return (
     <section
       aria-labelledby="newsletter-title"
-      className="rounded-[2.5rem] bg-stone-900 px-6 py-16 text-center text-white"
+      className="rounded-2xl bg-orange-700 px-6 py-14 text-center text-white"
     >
       <h2
         id="newsletter-title"
@@ -22,14 +22,14 @@ export default function Newsletter() {
       >
         Get recipes in your inbox
       </h2>
-      <p className="mt-3 text-stone-300">
+      <p className="mx-auto mt-3 max-w-md text-orange-50">
         Subscribe for new dish ideas. This is a demo form, so nothing is sent or
         saved.
       </p>
 
       <div aria-live="polite" className="mx-auto mt-8 max-w-md">
         {submitted ? (
-          <p className="flex items-center justify-center gap-2 font-semibold text-orange-300">
+          <p className="flex items-center justify-center gap-2 font-semibold">
             <CircleCheck aria-hidden="true" className="size-5 shrink-0" />
             Form works. Your email wasn't saved.
           </p>
@@ -38,10 +38,10 @@ export default function Newsletter() {
             onSubmit={handleSubmit}
             className="flex flex-col gap-3 sm:flex-row"
           >
-            <label className="flex flex-1 items-center gap-2 rounded-full bg-white px-5 text-stone-900 focus-within:ring-2 focus-within:ring-orange-400">
+            <label className="flex flex-1 items-center gap-2 rounded-full bg-white px-5 text-stone-900 focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-orange-700">
               <Mail
                 aria-hidden="true"
-                className="size-5 shrink-0 text-stone-400"
+                className="size-5 shrink-0 text-stone-500"
               />
               <span className="sr-only">Email address</span>
               <input
@@ -55,7 +55,7 @@ export default function Newsletter() {
             </label>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 px-6 py-3 font-semibold text-stone-950 hover:bg-orange-400"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-stone-900 px-6 py-3 font-semibold text-white hover:bg-stone-800 focus-visible:outline-white"
             >
               Subscribe
               <Send aria-hidden="true" className="size-4" />
