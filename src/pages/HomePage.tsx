@@ -13,6 +13,7 @@ import Skeleton from "../components/SkeletonLoading/Skeleton.tsx";
 import Testimonials from "../components/Testimonials.tsx";
 import { shuffle } from "../lib/shuffle.ts";
 import { totalTime } from "../lib/recipe.ts";
+import type { Recipe } from "../api/recipes.ts";
 
 // Created once per page load, so a refresh gives new picks
 const randomSeed = Math.floor(Math.random() * 2147483646) + 1;
@@ -31,6 +32,30 @@ const mealRank = (meal: string) => {
   const index = mealOrder.indexOf(meal);
   return index === -1 ? mealOrder.length : index;
 };
+
+// Gives every meal its own photo, and skips the featured recipe's photo
+function pickMealImages(recipes: Recipe[], excludeId?: number) {
+  const names = [...new Set(recipes.flatMap((r) => r.mealType))];
+  const candidatesFor = (name: string) =>
+    recipes.filter((r) => r.mealType.includes(name));
+
+  const used = new Set<number>(excludeId === undefined ? [] : [excludeId]);
+  const images = new Map<string, string>();
+
+  // Meals with the fewest recipes choose first, so none loses its only photo
+  [...names]
+    .sort((a, b) => candidatesFor(a).length - candidatesFor(b).length)
+    .forEach((name) => {
+      const candidates = candidatesFor(name);
+      const pick = candidates.find((r) => !used.has(r.id)) ?? candidates[0];
+      used.add(pick.id);
+      images.set(name, pick.image);
+    });
+
+  return names
+    .sort((a, b) => mealRank(a) - mealRank(b))
+    .map((name) => ({ name, image: images.get(name)! }));
+}
 
 function SectionHeader({ title }: { title: string }) {
   return (
@@ -62,26 +87,25 @@ export default function HomePage() {
   const quick = byRating
     .filter((recipe) => recipe.id !== featured?.id && totalTime(recipe) <= 30)
     .slice(0, 4);
-  const meals = [...new Set(byRating.flatMap((recipe) => recipe.mealType))]
-    .sort((a, b) => mealRank(a) - mealRank(b))
-    .map((name) => ({
-      name,
-      image: byRating.find((recipe) => recipe.mealType.includes(name))!.image,
-    }));
+  const meals = pickMealImages(byRating, featured?.id);
 
   return (
     <div className="space-y-16">
       <section aria-labelledby="hero-title">
-        <h1
-          id="hero-title"
-          className="max-w-2xl text-4xl leading-tight font-bold tracking-tight text-balance sm:text-6xl"
-        >
-          What are you cooking tonight?
-        </h1>
-        <p className="mt-4 max-w-xl text-lg text-stone-600">
-          Recipes from around the world, with ingredients and step-by-step
-          instructions.
-        </p>
+        <div className="flex flex-col items-center justify-center">
+          <h1
+            id="hero-title"
+            className=" max-w-2xl text-4xl leading-tight font-bold tracking-tight text-center sm:text-6xl"
+          >
+            What are you cooking tonight?
+          </h1>
+          <p className="text-center max-w-5xl text-lg text-stone-600 mt-4">
+            Discover delicious recipes from around the world, complete with
+            ingredient lists and easy-to-follow, step-by-step instructions. Get
+            inspired, explore new flavors, and bring your favorite dishes to
+            life in your own kitchen!
+          </p>
+        </div>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-3">
           {isPending && (
