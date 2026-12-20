@@ -1,5 +1,6 @@
-import { ArrowUp, ChefHat, ExternalLink } from "lucide-react";
-import { Link } from "react-router";
+import { ArrowUp, ChefHat, ExternalLink, Search } from "lucide-react";
+import type { SubmitEvent } from "react";
+import { Link, useNavigate } from "react-router";
 
 const columns = [
   {
@@ -29,28 +30,54 @@ const columns = [
   },
 ];
 
-const linkClass = "text-stone-600 hover:text-orange-700 hover:underline";
+const linkClass = "text-stone-300 hover:text-white hover:underline";
 
 export default function Footer() {
+  const navigate = useNavigate();
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+    navigate(q ? `/recipes?${new URLSearchParams({ q })}` : "/recipes");
+  }
+
   return (
-    <footer className="mt-12 border-t-2 border-stone-900 bg-stone-50 print:hidden">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="lg:col-span-2">
+    <footer className="mt-12 bg-stone-900 text-stone-300 print:hidden">
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="sm:col-span-2">
           <Link
             to="/"
-            className="font-display inline-flex items-center gap-1.5 text-3xl font-bold tracking-tight text-orange-600"
+            className="font-display inline-flex items-center gap-1.5 text-3xl font-bold tracking-tight text-orange-400"
           >
-            <ChefHat aria-hidden="true" className="size-7" />
+            <ChefHat aria-hidden="true" className="size-8" />
             CanCook
           </Link>
-          <p className="mt-4 max-w-sm text-stone-600">
+          <p className="mt-4 max-w-sm text-lg text-stone-300">
             Find a dish, check the ingredients and cook it step by step.
           </p>
+
+          <form
+            role="search"
+            onSubmit={handleSubmit}
+            className="mt-6 flex max-w-sm items-center gap-2 rounded-full bg-white/10 px-4 focus-within:ring-2 focus-within:ring-orange-400"
+          >
+            <Search
+              aria-hidden="true"
+              className="size-4 shrink-0 text-stone-400"
+            />
+            <input
+              type="search"
+              name="q"
+              placeholder="Search recipes"
+              aria-label="Search recipes"
+              className="w-full min-w-0 bg-transparent py-3 text-sm text-white outline-none placeholder:text-stone-400"
+            />
+          </form>
         </div>
 
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
-            <h2 className="text-lg font-bold">{column.title}</h2>
+            <h2 className="text-lg font-bold text-white">{column.title}</h2>
             <ul className="mt-4 space-y-3 text-sm">
               {column.links.map((link) => (
                 <li key={link.to}>
@@ -64,8 +91,8 @@ export default function Footer() {
         ))}
       </div>
 
-      <div className="border-t border-stone-200">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-stone-600 sm:flex-row">
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm sm:flex-row">
           <p>© {new Date().getFullYear()} CanCook</p>
           <a
             href="https://dummyjson.com/docs/recipes"
@@ -79,7 +106,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 font-medium hover:bg-stone-100"
+            className="flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 font-medium text-white hover:bg-white/10"
           >
             Back to top
             <ArrowUp aria-hidden="true" className="size-4" />
