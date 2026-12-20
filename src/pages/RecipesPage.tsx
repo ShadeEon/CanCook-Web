@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Search, SearchX } from "lucide-react";
+import { ChevronDown, Search, SearchX } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { useSearchParams } from "react-router";
 import { PAGE_SIZE, allRecipesQuery } from "../api/recipes.ts";
@@ -31,7 +31,16 @@ const chipClass = (active: boolean) =>
   }`;
 
 const selectClass =
-  "rounded-full border border-stone-300 bg-white px-4 py-2 text-sm";
+  "cursor-pointer appearance-none rounded-full border border-stone-300 bg-white py-2 pr-9 pl-4 text-sm outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-600/20";
+
+function SelectArrow() {
+  return (
+    <ChevronDown
+      aria-hidden="true"
+      className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-stone-500"
+    />
+  );
+}
 
 const buttonClass =
   "rounded-full border border-stone-300 bg-white px-5 py-2 text-sm font-medium hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40";
@@ -171,37 +180,43 @@ export default function RecipesPage() {
           <label className="sr-only" htmlFor="cuisine">
             Cuisine
           </label>
-          <select
-            id="cuisine"
-            value={cuisine}
-            onChange={(event) =>
-              update({ cuisine: event.target.value || null })
-            }
-            className={selectClass}
-          >
-            <option value="">All cuisines</option>
-            {cuisines.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="cuisine"
+              value={cuisine}
+              onChange={(event) =>
+                update({ cuisine: event.target.value || null })
+              }
+              className={selectClass}
+            >
+              <option value="">All cuisines</option>
+              {cuisines.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <SelectArrow />
+          </div>
 
           <label className="sr-only" htmlFor="sort">
             Sort by
           </label>
-          <select
-            id="sort"
-            value={sorter ? sortParam : ""}
-            onChange={(event) => update({ sort: event.target.value || null })}
-            className={selectClass}
-          >
-            {sortOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="sort"
+              value={sorter ? sortParam : ""}
+              onChange={(event) => update({ sort: event.target.value || null })}
+              className={selectClass}
+            >
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <SelectArrow />
+          </div>
 
           {hasFilters && (
             <button
