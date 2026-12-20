@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import {
   ArrowDown,
+  ChefHat,
   ChevronRight,
   Clock,
   Flame,
@@ -30,11 +32,18 @@ const tagClass =
 const search = (params: Record<string, string>) =>
   `/recipes?${new URLSearchParams(params)}`;
 
+const difficultyStyles: Record<string, string> = {
+  easy: "bg-green-100 text-green-800",
+  medium: "bg-amber-100 text-amber-900",
+  hard: "bg-red-100 text-red-800",
+};
+
 export default function RecipeDetailPage() {
   const { recipeId = "" } = useParams();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
   const recipesLink = from?.startsWith("/recipes") ? from : "/recipes";
+  const [showPrintHint, setShowPrintHint] = useState(false);
 
   const {
     data: recipe,
@@ -74,6 +83,11 @@ export default function RecipeDetailPage() {
   ];
 
   const handlePrint = () => {
+    if (typeof window.print !== "function") {
+      setShowPrintHint(true);
+      return;
+    }
+
     // Browsers suggest the page title as the PDF file name
     const previousTitle = document.title;
     document.title = recipe.name;
@@ -87,7 +101,17 @@ export default function RecipeDetailPage() {
       { once: true },
     );
 
-    window.print();
+    try {
+      window.print();
+    } catch {
+      document.title = previousTitle;
+    }
+
+    // On iPads the print sheet can be easy to miss, so show a hint
+    const isApple =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (isApple) setShowPrintHint(true);
   };
 
   return (
@@ -134,6 +158,16 @@ export default function RecipeDetailPage() {
             </div>
 
             <ul aria-label="Categories" className="flex flex-wrap gap-2">
+              <li
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${
+                  difficultyStyles[recipe.difficulty.toLowerCase()] ??
+                  "bg-stone-100 text-stone-700"
+                }`}
+              >
+                <ChefHat aria-hidden="true" className="size-4" />
+                <span className="sr-only">Difficulty:</span>
+                {recipe.difficulty}
+              </li>
               <li>
                 <Link
                   to={search({ cuisine: recipe.cuisine })}
@@ -149,9 +183,6 @@ export default function RecipeDetailPage() {
                   </Link>
                 </li>
               ))}
-              <li className="rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-700">
-                {recipe.difficulty}
-              </li>
               {recipe.tags.map((tag) => (
                 <li key={tag}>
                   <Link to={search({ q: tag })} className={tagClass}>
@@ -161,22 +192,30 @@ export default function RecipeDetailPage() {
               ))}
             </ul>
 
-            <div className="flex flex-wrap gap-3 pt-2 print:hidden">
-              <a
-                href="#recipe"
-                className="inline-flex items-center gap-2 rounded-full bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700"
-              >
-                Jump to recipe
-                <ArrowDown aria-hidden="true" className="size-4" />
-              </a>
-              <button
-                type="button"
-                onClick={handlePrint}
-                className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-6 py-3 font-semibold hover:bg-stone-100"
-              >
-                <Printer aria-hidden="true" className="size-4" />
-                Print
-              </button>
+            <div className="print:hidden">
+              <div className="flex flex-wrap gap-3 pt-2">
+                <a
+                  href="#recipe"
+                  className="inline-flex min-h-12 touch-manipulation items-center gap-2 rounded-full bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700"
+                >
+                  Jump to recipe
+                  <ArrowDown aria-hidden="true" className="size-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="inline-flex min-h-12 touch-manipulation items-center gap-2 rounded-full border border-stone-300 px-6 py-3 font-semibold hover:bg-stone-100"
+                >
+                  <Printer aria-hidden="true" className="size-4" />
+                  Print
+                </button>
+              </div>
+              {showPrintHint && (
+                <p role="status" className="mt-3 text-sm text-stone-600">
+                  Nothing opened? In Safari, tap the Share button, then choose
+                  Print. In other browsers, use their menu to print.
+                </p>
+              )}
             </div>
           </div>
 
