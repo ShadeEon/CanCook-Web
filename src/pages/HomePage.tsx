@@ -14,6 +14,14 @@ import Testimonials from "../components/Testimonials.tsx";
 import { shuffle } from "../lib/shuffle.ts";
 import { totalTime } from "../lib/recipe.ts";
 import type { Recipe } from "../api/recipes.ts";
+import { useState } from "react";
+
+function getCookingTime(hour = new Date().getHours()) {
+  if (hour >= 5 && hour < 12) return "this morning";
+  if (hour >= 12 && hour < 17) return "this afternoon";
+  if (hour >= 17) return "tonight";
+  return "at midnight";
+}
 
 // Created once per page load, so a refresh gives new picks
 const randomSeed = Math.floor(Math.random() * 2147483646) + 1;
@@ -89,6 +97,8 @@ export default function HomePage() {
     .slice(0, 4);
   const meals = pickMealImages(byRating, featured?.id);
 
+  const [cookingTime] = useState(getCookingTime);
+
   return (
     <div className="space-y-16">
       <section aria-labelledby="hero-title">
@@ -97,7 +107,7 @@ export default function HomePage() {
             id="hero-title"
             className=" max-w-2xl text-4xl leading-tight font-bold tracking-tight text-center sm:text-6xl"
           >
-            What are you cooking tonight?
+            What are you cooking {cookingTime}?
           </h1>
           <p className="text-center max-w-5xl text-lg text-stone-600 mt-4">
             Discover delicious recipes from around the world, complete with
